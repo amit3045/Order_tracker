@@ -1,0 +1,290 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  background: #f5f7fa;
+  font:
+    14px Arial,
+    sans-serif;
+  color: #192b40;
+}
+header {
+  background: #142b40;
+  color: white;
+}
+nav,
+main {
+  width: min(1160px, 94%);
+  margin: auto;
+}
+nav,
+.line,
+button,
+a,
+.find {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+nav {
+  height: 68px;
+  font-size: 22px;
+  font-weight: bold;
+  letter-spacing: -0.6px;
+}
+a {
+  margin-left: auto;
+  color: white;
+  text-decoration: none;
+  font: 14px Arial;
+  letter-spacing: 0;
+}
+main {
+  padding: 32px 0;
+}
+h1 {
+  margin: 0;
+  font-size: 32px;
+  letter-spacing: -1px;
+}
+.spread {
+  justify-content: space-between;
+}
+span,
+p,
+small,
+footer {
+  color: #53667b;
+}
+button,
+input,
+select {
+  font: inherit;
+  background: white;
+  color: inherit;
+  border: 1px solid #d9e0e7;
+  border-radius: 8px;
+  padding: 11px 14px;
+}
+button,
+select {
+  cursor: pointer;
+}
+button {
+  font-weight: 600;
+  justify-content: center;
+}
+button:hover,
+button[aria-pressed="true"] {
+  border-color: #09796f;
+  background: #f3fffc;
+}
+.primary {
+  background: #086b61;
+  color: white;
+  border-color: transparent;
+}
+.primary:hover {
+  background: #074d46;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin: 24px 0;
+}
+.cards button {
+  padding: 20px;
+  text-align: left;
+  justify-content: start;
+  gap: 16px;
+  color: #566579;
+  font-size: 14px;
+}
+strong {
+  display: block;
+  font-size: 26px;
+  margin-top: 5px;
+  color: #16293f;
+}
+i {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #e4f4f1;
+  color: #096d5b;
+}
+.c1,
+[data-risk="Late"] {
+  background: #ffebeb;
+  color: #b13538;
+}
+.c2,
+[data-risk="At risk"] {
+  background: #fff3d9;
+  color: #915206;
+}
+.c3 {
+  background: #eeeafd;
+  color: #7052aa;
+}
+section,
+.tracking,
+dialog {
+  background: white;
+  border: 1px solid #dfe5ec;
+  border-radius: 12px;
+  box-shadow: 0 3px 10px #142b4005;
+  overflow: hidden;
+}
+.tools,
+aside,
+footer {
+  padding: 18px 20px;
+}
+.find {
+  position: relative;
+}
+.find svg {
+  position: absolute;
+  left: 12px;
+  color: #738294;
+}
+.find input {
+  padding-left: 38px;
+  width: 300px;
+}
+.tools button {
+  margin-left: auto;
+}
+aside {
+  background: #eefaf8;
+}
+.scroll {
+  overflow: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  text-align: left;
+}
+td,
+th {
+  padding: 15px 17px;
+  border-block: 1px solid #e7ebf0;
+}
+th {
+  background: #f8fafc;
+  color: #59697a;
+  font-size: 12px;
+}
+td {
+  color: #405167;
+}
+td b {
+  color: #203148;
+}
+td:last-child {
+  color: #8999ac;
+}
+tbody tr {
+  cursor: pointer;
+}
+tbody tr:hover {
+  background: #f5fbfa;
+}
+.link,
+.close {
+  border: none;
+  color: #086b61;
+  background: none;
+  padding: 0;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 5px 10px;
+  border-radius: 18px;
+}
+.badge:before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+[data-risk="On track"] {
+  background: #def7ed;
+  color: #107155;
+}
+[data-risk="Complete"] {
+  background: #edf1f6;
+}
+dialog,
+.tracking {
+  width: min(94%, 500px);
+  padding: 30px;
+  color: inherit;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.tracking {
+  margin: 8vh auto;
+}
+dialog::backdrop {
+  background: #13283f70;
+}
+.close {
+  float: right;
+}
+p {
+  line-height: 1.6;
+}
+hr {
+  border: none;
+  border-top: 1px solid #dde4ea;
+}
+label {
+  display: block;
+  font-weight: bold;
+  margin: 20px 0;
+}
+label input {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  font-weight: 400;
+}
+@media (max-width: 780px) {
+  .cards {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .cards button {
+    padding: 12px;
+    gap: 8px;
+  }
+  .line {
+    flex-wrap: wrap;
+  }
+  .tools button {
+    margin: 0;
+  }
+  .find,
+  .find input {
+    width: 100%;
+  }
+  nav {
+    font-size: 18px;
+  }
+  .spread span,
+  a {
+    font-size: 12px;
+  }
+}
