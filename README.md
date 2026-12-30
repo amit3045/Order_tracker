@@ -1,6 +1,13 @@
 # PaperTrail
 
-Use Node.js 24 and npm. From the project directory run
+[GitHub repository](https://github.com/amit3045/Order_tracker) · 
+[Demo video folder](https://drive.google.com/drive/folders/13ZMHnjZw4amWCmD9L1gg__Mt32i_PhKf?usp=drive_link)
+
+PaperTrail helps a document processing team spot late orders, decide what to work on today and keep a history of changes. Customers can look up an order with their reference and email address.
+
+## Run locally
+
+Use Node.js 24 and npm. After cloning, run these three commands from the project root. SQLite comes with Node.js 24.
 
 ```sh
 npm ci
@@ -8,33 +15,50 @@ npm test
 npm start
 ```
 
-Open [Operations](http://127.0.0.1:5173/operation) or [Customer tracking](http://127.0.0.1:5173/track). The root opens tracking. Try PT-1004 with lucas.pereira@example.com.
+The test command checks TypeScript and runs six automated tests against an in-memory SQLite database. The start command launches React through Vite on port 5173 and Express on port 4000. Vite forwards requests under `/api` to Express.
 
-The start command runs two local servers. To run them independently, use `npm run frontend` and `npm run backend` in separate terminals from the project root. Vite serves the React pages in frontend/src/pages on port 5173 and proxies /api requests to Express on port 4000. Only the backend opens SQLite. Keep both servers local because staff endpoints have no authentication.
+| Page | Try it |
+| --- | --- |
+| [Operations dashboard](http://127.0.0.1:5173/operation) | Select **At risk**, filter by stage, or open **Today’s top 10**. Select an order reference to see its history or record a change under your name. |
+| [Customer tracking](http://127.0.0.1:5173/track) | Enter `PT-1004` and `lucas.pereira@example.com`. The customer sees that the order is paused. The internal passport note stays off this page. |
 
-Click a summary card to filter, then narrow by stage or search. Click an order reference to change it or read history. Enter your name for attribution. Changes persist in papertrail.sqlite. Startup imports missing references from backend/data/orders.json and preserves edits. Tests use a separate in-memory database.
+Keep both servers local. Anyone with access to the staff API can read and change orders.
 
-## Code guide
+## Decisions and assumptions
 
-Start with frontend/src/App.tsx for navigation and frontend/src/pages for the two screens. React displays the data returned by Express. In backend/src, server.ts starts the API, database.ts opens SQLite and imports the sample data, routes.ts handles requests and transactions, and rules.ts calculates deadlines, ranks orders and checks stage changes.
+- **Dates.** The simulated date is Monday 11 January 2027. Change `today` in [rules.ts](backend/src/rules.ts) to move it. Stage entry dates use the simulated day. History records the actual time of each edit in UTC so staff can distinguish changes made on the same simulated day.
+- **Deadlines.** Day one is the first weekday after receipt. Weekday holidays count. Holds keep the original deadline because the customer is still waiting. Open orders are late once the due date passes and at risk from two working days before the deadline through the due date. A requested date affects priority only.
+- **Messy data.** I kept PT-1007 and PT-1008 separate because each has its own reference. I trimmed and lowercased email addresses so Mei’s lookup works despite mixed case and a trailing space. Staff can resume PT-1009 even though its original reason is missing. Every new hold needs a reason.
+- **History.** The app records changes made after import. It checks the order version before saving, so a second staff member with an outdated view must refresh. A transaction saves the stage change and its history entry together.
 
-## Decisions
-
--  The simulation uses 11 January 2027 for risk and stage entry. Audit timestamps record actual UTC instants and display in local time.
-- Count weekdays after receipt, including holidays. Holds keep the original target because customers still wait. Due today through two working days ahead counts as at risk. Delivered orders are complete. Customer requests affect the shortlist only.
-- Keep both Priya orders because references differ. Trim and lowercase emails. Keep the missing reason for PT-1009 visible to staff and allow resumption. Require reasons for new holds. History starts at import with no invented changes.
-- Staff submit the expected version. A transaction updates the order and inserts the event together. Refresh after a conflict.
-
-## Which ten?
+## Part 2 — Which ten orders should I work on?
 
 Rank open orders by whichever comes first, the service deadline or the customer's requested date. Break ties by longest time in the current stage, then reference. Include holds because chasing a missing document can unblock an order. Show the deciding date and its source so the lead can review the ranking. For example, PT-1007 moves up because the customer needs it on 12 January, one day before its service deadline.
 
 A held order waiting on a third party could take a slot every morning even after someone followed up yesterday. I’d ask which stages the team can influence and how soon it makes sense to follow up again.
 
-## Implementation and limits
+## What I learned
 
-Node’s built-in node:sqlite uses synchronous prepared statements. This keeps the local transaction short and avoids a separate database install. Slow queries would block Express. See the [Node SQLite reference](https://nodejs.org/docs/latest-v24.x/api/sqlite.html). Next steps include staff authentication, lookup rate limits, pagination and recording follow-up dates.
+SQLite was new to me. My first question was how the app could save orders when I hadn’t created an account or signed in. I asked Codex to explain the code step by step, starting with [server.ts](backend/src/server.ts) and following the database filename into [database.ts](backend/src/database.ts).
 
-AI generated the implementation, fixtures and tests. Verification included type checking, API tests and a Chromium walkthrough of the shortlist, hold, resume and customer lookup. The initial dependency install failed because the default npm cache was unavailable. A writable temporary cache fixed setup.
+The key was understanding what `new DatabaseSync("papertrail.sqlite")` does. It opens a local file and creates it if needed. The operating system controls file access. A staff login would answer a different question — who is allowed to change an order through the app? The typed name records who claimed the change, but anyone could type it.
 
+I also learned why restarting the server preserves edits. The JSON file supplies the initial orders. SQLite stores subsequent changes, and `ON CONFLICT(reference) DO NOTHING` skips references already in the database during startup.
 
+To understand TypeScript, I compared the same function in JavaScript and TypeScript. One example from this project is `neededBy: string | null`. It reminds me to handle orders without a requested date. The server still validates incoming requests because someone can call the API directly.
+
+## How I used AI
+
+I used Codex to generate the React pages, Express routes, SQLite setup and tests, and to help write this README. I reviewed how the application was organized and asked why the original version ran separate servers for staff and customers. I changed the design so both pages live in React, with a separate Express API. I also asked to move the rules out of a shared folder so I could follow deadline calculations, ranking and stage validation in one backend file.
+
+I tested both the operations and customer tracking flows myself, including the API responses, order updates and the status shown to customers.
+
+Codex ran the TypeScript checks and six tests, then used Chromium to check the dashboard, top ten, hold and resume actions, and customer lookup. The tests cover weekend boundaries, invalid moves, stale updates and whether a customer response leaks an internal hold reason.
+
+## What I’d do next
+
+The shortlist has no record of when someone last chased a document. I’d add a next follow-up date for held orders and test whether that frees up slots for work the team can do today. Before public deployment, I’d also restrict staff endpoints to authenticated employees and limit repeated customer lookup attempts.
+
+## Time spent
+
+I spent roughly three hours on the assignment.
