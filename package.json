@@ -1,0 +1,31 @@
+{
+  "name": "papertrail",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "concurrently -k \"npm run backend\" \"npm run frontend\"",
+    "test": "tsc && tsx --test backend/tests/orders.test.ts",
+    "frontend": "vite frontend",
+    "backend": "tsx backend/src/server.ts",
+    "build": "vite build frontend"
+  },
+  "dependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/supertest": "^7.2.1",
+    "express": "^5.3.0",
+    "lucide-react": "^1.96.0",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.18",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5"
+  }
+}
